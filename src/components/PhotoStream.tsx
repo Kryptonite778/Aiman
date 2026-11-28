@@ -69,11 +69,11 @@ export const PhotoStream: React.FC<PhotoStreamProps> = ({ photos, onSelectPhoto 
           className="text-2xl sm:text-3xl md:text-4xl font-medium tracking-[-0.025em] text-[#F5F5F7] leading-[1.15] mb-3.5"
           style={{ textWrap: 'balance' }}
         >
-          Selected deep-sky plates.
+          Selected deep sky plates.
         </h2>
         <p className="text-sm sm:text-base text-[#8E929F] font-normal leading-relaxed">
-          Long-exposure integrations of emission nebulae, spiral galaxies, and interstellar dust
-          fields captured across dark-sky observatories. Hover any frame to reveal its designation,
+          Long exposure integrations of emission nebulae, spiral galaxies, and interstellar dust
+          fields captured across dark sky observatories. Hover any frame to reveal its designation,
           or select to inspect in full resolution.
         </p>
       </div>

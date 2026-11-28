@@ -41,6 +41,7 @@ export default function App() {
   const [activeFilter, setActiveFilter] = useState<FilterTab>('ALL');
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
   const [isUploadOpen, setIsUploadOpen] = useState<boolean>(false);
+  const headerLogoRef = React.useRef<HTMLDivElement | null>(null);
 
   const isOwner = useMemo(() => {
     return Boolean(
@@ -88,8 +89,8 @@ export default function App() {
           const data = docSnap.data();
           docs.push({
             id: String(data.id || docSnap.id),
-            catalogId: String(data.catalogId || 'Deep Sky'),
-            title: String(data.title || 'Untitled Capture'),
+            catalogId: String(data.catalogId || 'Deep Sky').replace(/[—–-]/g, ' '),
+            title: String(data.title || 'Untitled Capture').replace(/[—–-]/g, ' '),
             constellation: String(data.constellation || 'Cygnus'),
             category: (data.category as AstroCategory) || 'Nebulae',
             palette: 'LRGB Broadband',
@@ -106,7 +107,7 @@ export default function App() {
             },
             distanceLightYears: '2,500 ly',
             optics: {
-              telescope: String(data.telescope || 'iTelescope Astrograph'),
+              telescope: String(data.telescope || 'iTelescope Astrograph').replace(/[—–-]/g, ' '),
               camera: 'Cooled Astro Sensor',
               mount: 'Paramount ME',
               focalLength: '530mm',
@@ -115,7 +116,7 @@ export default function App() {
               integrationTime: 'Deep Integration',
               subExposures: 'L · R · G · B',
             },
-            story: String(data.story || ''),
+            story: String(data.story || '').replace(/[—–-]/g, ' '),
             views: 1,
             favorites: 1,
             isFavorited: true,
@@ -277,17 +278,19 @@ export default function App() {
 
         {/* Middle: Centered Handwritten Signature Logo with no background */}
         <div className="flex items-center justify-center">
-          <a
-            href="#top"
-            onClick={(e) => {
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="pointer-events-auto inline-flex items-center justify-center whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
-            aria-label="Aiman Sheikh Home"
-          >
-            <AimanLogo className="h-12 sm:h-14" />
-          </a>
+          <div ref={headerLogoRef} className="inline-flex items-center justify-center">
+            <a
+              href="#top"
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="pointer-events-auto inline-flex items-center justify-center whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
+              aria-label="Aiman Sheikh Home"
+            >
+              <AimanLogo className="h-12 sm:h-14" />
+            </a>
+          </div>
         </div>
 
         {/* Right: Add Capture button is ONLY visible when authenticated as Aiman Sheikh */}
@@ -340,21 +343,16 @@ export default function App() {
       </main>
 
       {/* Footer & Personal Introduction Section with the Same Interactive Realistic Starfield Background as Hero */}
-      <div className="relative overflow-hidden bg-[#060608] border-t border-white/[0.06]">
-        <CosmicStarfieldBackground starCount={2200} />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060608] via-transparent to-[#060608]/50" />
+      <footer className="relative bg-[#060608] border-t border-white/[0.06]">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <CosmicStarfieldBackground starCount={2200} />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#060608] via-transparent to-[#060608]/50" />
+        </div>
 
         <div className="relative z-10">
-          <AboutSection />
-
-          {/* Minimalist Footer */}
-          <footer className="border-t border-white/[0.06] py-8 px-6 sm:px-8">
-            <div className="max-w-[1400px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#8E929F]">
-              <span>© {new Date().getFullYear()} Aiman Sheikh · Personal Astrophotography Archive</span>
-            </div>
-          </footer>
+          <AboutSection headerLogoRef={headerLogoRef} />
         </div>
-      </div>
+      </footer>
 
       {/* Lightbox Modal for Fullscreen Inspection */}
       <LightboxModal

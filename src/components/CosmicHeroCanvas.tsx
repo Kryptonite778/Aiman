@@ -169,7 +169,7 @@ export const CosmicHeroCanvas: React.FC<CosmicHeroCanvasProps> = ({
           className="text-4xl sm:text-5xl md:text-[3.5rem] font-medium tracking-[-0.03em] text-[#F5F5F7] leading-[1.08] mb-4"
           style={{ textWrap: 'balance' }}
         >
-          Deep-sky light, curated in silence.
+          Deep sky light, curated in silence.
         </h1>
 
         <p

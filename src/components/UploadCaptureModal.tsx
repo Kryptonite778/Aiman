@@ -154,7 +154,7 @@ export const UploadCaptureModal: React.FC<UploadCaptureModalProps> = ({
         },
         distanceLightYears: '2,500 ly',
         optics: {
-          telescope: (telescope.trim() || 'iTelescope T14 — Takahashi FSQ-106ED').slice(
+          telescope: (telescope.trim() || 'iTelescope T14 Takahashi FSQ 106ED').slice(
             0,
             BLUEPRINT_CONSTRAINTS.TELESCOPE_MAX_LEN
           ),
@@ -168,7 +168,7 @@ export const UploadCaptureModal: React.FC<UploadCaptureModalProps> = ({
         },
         story: (
           story.trim() ||
-          'Deep-sky astronomical exposure captured under dark observatory skies.'
+          'Deep sky astronomical exposure captured under dark observatory skies.'
         ).slice(0, BLUEPRINT_CONSTRAINTS.STORY_MAX_LEN),
         views: 1,
         favorites: 1,
@@ -313,7 +313,7 @@ export const UploadCaptureModal: React.FC<UploadCaptureModalProps> = ({
                   <input
                     type="text"
                     maxLength={BLUEPRINT_CONSTRAINTS.TELESCOPE_MAX_LEN}
-                    placeholder="e.g. iTelescope T14 — Takahashi FSQ-106ED"
+                    placeholder="e.g. iTelescope T14 Takahashi FSQ 106ED"
                     value={telescope}
                     onChange={(e) => setTelescope(e.target.value)}
                     className="w-full px-3.5 py-2 text-xs bg-[#111216] border border-white/10 rounded-xl text-[#F5F5F7] placeholder-[#555866] focus:border-white/30 outline-none"

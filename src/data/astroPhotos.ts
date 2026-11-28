@@ -61,8 +61,8 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     coordinates: { ra: '01h 33m 50s', dec: '+30° 39′ 37″' },
     distanceLightYears: '2.73M ly',
     optics: {
-      telescope: 'iTelescope T14 — Takahashi FSQ-106ED',
-      camera: 'SBIG STL-11000M / Cooled Mono',
+      telescope: 'iTelescope T14 Takahashi FSQ 106ED',
+      camera: 'SBIG STL 11000M / Cooled Mono',
       mount: 'Paramount PME',
       focalLength: '530mm',
       aperture: 'f/5.0',
@@ -71,7 +71,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
       subExposures: 'Ha · L · R · G · B',
     },
     story:
-      'A face-on spiral galaxy in Triangulum teeming with glowing crimson H-II star-forming nebulae and loosely wound blue stellar arms.',
+      'A face on spiral galaxy in Triangulum teeming with glowing crimson H II star forming nebulae and loosely wound blue stellar arms.',
     views: 540,
     favorites: 92,
     isFavorited: true,
@@ -94,7 +94,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     coordinates: { ra: '13h 29m 52s', dec: '+47° 11′ 43″' },
     distanceLightYears: '23.5M ly',
     optics: {
-      telescope: 'iTelescope T24 — Planewave CDK24 (610mm)',
+      telescope: 'iTelescope T24 Planewave CDK24 (610mm)',
       camera: 'FLI ProLine PL9000',
       mount: 'Planewave Ascension 200HR',
       focalLength: '3962mm',
@@ -104,7 +104,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
       subExposures: 'L · R · G · B',
     },
     story:
-      'A classic grand-design spiral galaxy locked in a gravitational tidal dance with its golden dwarf companion NGC 5195.',
+      'A classic grand design spiral galaxy locked in a gravitational tidal dance with its golden dwarf companion NGC 5195.',
     views: 585,
     favorites: 104,
     isFavorited: true,
@@ -124,10 +124,10 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     captureDate: '2026',
     location: 'Mayhill, New Mexico (iTelescope)',
     bortleClass: 'Bortle 2',
-    coordinates: { ra: '05h 40m 59s', dec: '-02° 27′ 30″' },
+    coordinates: { ra: '05h 40m 59s', dec: '02° 27′ 30″ S' },
     distanceLightYears: '1,375 ly',
     optics: {
-      telescope: 'iTelescope T14 — Takahashi FSQ-106ED',
+      telescope: 'iTelescope T14 Takahashi FSQ 106ED',
       camera: 'Cooled Mono Astro Sensor',
       mount: 'Paramount PME',
       focalLength: '530mm',
@@ -160,7 +160,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     coordinates: { ra: '06h 33m 45s', dec: '+04° 59′ 54″' },
     distanceLightYears: '5,200 ly',
     optics: {
-      telescope: 'iTelescope T20 — Takahashi FSQ-106EDX III',
+      telescope: 'iTelescope T20 Takahashi FSQ 106EDX III',
       camera: 'Cooled Astro CMOS / CCD',
       mount: 'Paramount ME II',
       focalLength: '530mm',
@@ -170,7 +170,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
       subExposures: 'Ha · R · G · B',
     },
     story:
-      'A vast circular H-II emission cloud in Monoceros hollowed out by the fierce radiation and stellar winds of the young open cluster NGC 2244.',
+      'A vast circular H II emission cloud in Monoceros hollowed out by the fierce radiation and stellar winds of the young open cluster NGC 2244.',
     views: 495,
     favorites: 89,
     isFavorited: true,
@@ -193,7 +193,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     coordinates: { ra: '20h 56m 24s', dec: '+31° 43′ 00″' },
     distanceLightYears: '2,400 ly',
     optics: {
-      telescope: 'iTelescope T19 — Takahashi TOA-150',
+      telescope: 'iTelescope T19 Takahashi TOA 150',
       camera: 'Cooled Mono Sensor',
       mount: 'Paramount ME',
       focalLength: '1095mm',
@@ -226,7 +226,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     coordinates: { ra: '09h 55m 33s', dec: '+69° 03′ 55″' },
     distanceLightYears: '11.8M ly',
     optics: {
-      telescope: 'iTelescope T14 — Takahashi FSQ-106ED',
+      telescope: 'iTelescope T14 Takahashi FSQ 106ED',
       camera: 'Cooled Mono Sensor',
       mount: 'Paramount PME',
       focalLength: '530mm',
@@ -244,7 +244,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
   {
     id: 'alpha-cygni-deneb',
     catalogId: 'α Cygni · HD 197345',
-    title: 'Deneb — Alpha Cygni',
+    title: 'Deneb, Alpha Cygni',
     constellation: 'Cygnus',
     category: 'Clusters',
     palette: 'LRGB Broadband',
@@ -259,7 +259,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     coordinates: { ra: '20h 41m 25s', dec: '+45° 16′ 49″' },
     distanceLightYears: '2,615 ly',
     optics: {
-      telescope: 'iTelescope T21 — Planewave CDK17 (432mm)',
+      telescope: 'iTelescope T21 Planewave CDK17 (432mm)',
       camera: 'FLI ProLine PL6303E',
       mount: 'Paramount ME',
       focalLength: '1940mm',
@@ -269,7 +269,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
       subExposures: 'R · G · B',
     },
     story:
-      'One of the most luminous blue-white supergiant stars in the Milky Way, blazing roughly 200,000 times brighter than the Sun at the tail of Cygnus.',
+      'One of the most luminous blue white supergiant stars in the Milky Way, blazing roughly 200,000 times brighter than the Sun at the tail of Cygnus.',
     views: 380,
     favorites: 64,
     isFavorited: false,
@@ -277,7 +277,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
   {
     id: 'ngc-7000-cygnus-wall-sho',
     catalogId: 'NGC 7000 · Cygnus Wall',
-    title: 'Cygnus Wall — North America Nebula',
+    title: 'Cygnus Wall, North America Nebula',
     constellation: 'Cygnus',
     category: 'Nebulae',
     palette: 'SHO Hubble',
@@ -292,7 +292,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     coordinates: { ra: '20h 58m 47s', dec: '+44° 19′ 48″' },
     distanceLightYears: '2,590 ly',
     optics: {
-      telescope: 'iTelescope T19 — Takahashi TOA-150',
+      telescope: 'iTelescope T19 Takahashi TOA 150',
       camera: 'Cooled Mono Sensor',
       mount: 'Paramount ME',
       focalLength: '1095mm',
@@ -302,14 +302,14 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
       subExposures: 'SII · Ha · OIII',
     },
     story:
-      'A dramatic star-forming ridge of compressed sulfur, hydrogen, and oxygen gas sculpted by radiation along the southern "Mexico" border of NGC 7000.',
+      'A dramatic star forming ridge of compressed sulfur, hydrogen, and oxygen gas sculpted by radiation along the southern Mexico border of NGC 7000.',
     views: 420,
     favorites: 68,
     isFavorited: true,
   },
   {
     id: 'ngc-1976-orion-nebula',
-    catalogId: 'M42 · NGC 1976 & Sh2-279',
+    catalogId: 'M42 · NGC 1976 & Sh2 279',
     title: 'Great Orion & Running Man Nebulae',
     constellation: 'Orion',
     category: 'Nebulae',
@@ -322,10 +322,10 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     captureDate: '2026',
     location: 'Mayhill, New Mexico (iTelescope)',
     bortleClass: 'Bortle 2',
-    coordinates: { ra: '05h 35m 17s', dec: '-05° 23′ 28″' },
+    coordinates: { ra: '05h 35m 17s', dec: '05° 23′ 28″ S' },
     distanceLightYears: '1,344 ly',
     optics: {
-      telescope: 'iTelescope T20 — Takahashi FSQ-106EDX III',
+      telescope: 'iTelescope T20 Takahashi FSQ 106EDX III',
       camera: 'Cooled Astro Sensor',
       mount: 'Paramount ME II',
       focalLength: '530mm',
@@ -343,7 +343,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
   {
     id: 'ngc-6960-western-veil',
     catalogId: 'NGC 6960 · Caldwell 34',
-    title: 'Western Veil Nebula — Witch’s Broom',
+    title: 'Western Veil Nebula, Witch’s Broom',
     constellation: 'Cygnus',
     category: 'Nebulae',
     palette: 'HOO Narrowband',
@@ -358,7 +358,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     coordinates: { ra: '20h 45m 38s', dec: '+30° 42′ 30″' },
     distanceLightYears: '2,400 ly',
     optics: {
-      telescope: 'iTelescope T14 — Takahashi FSQ-106ED',
+      telescope: 'iTelescope T14 Takahashi FSQ 106ED',
       camera: 'Cooled Mono Sensor',
       mount: 'Paramount PME',
       focalLength: '530mm',
@@ -391,7 +391,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     coordinates: { ra: '20h 59m 17s', dec: '+44° 31′ 44″' },
     distanceLightYears: '2,590 ly',
     optics: {
-      telescope: 'iTelescope T8 — Takahashi FSQ-106ED',
+      telescope: 'iTelescope T8 Takahashi FSQ 106ED',
       camera: 'FLI MicroLine ML16803',
       mount: 'Paramount PME',
       focalLength: '530mm',
@@ -424,7 +424,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     coordinates: { ra: '14h 03m 12s', dec: '+54° 20′ 56″' },
     distanceLightYears: '20.9M ly',
     optics: {
-      telescope: 'iTelescope T24 — Planewave CDK24 (610mm)',
+      telescope: 'iTelescope T24 Planewave CDK24 (610mm)',
       camera: 'FLI ProLine PL9000',
       mount: 'Planewave Ascension 200HR',
       focalLength: '3962mm',
@@ -434,7 +434,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
       subExposures: 'L · R · G · B',
     },
     story:
-      'A colossal face-on spiral galaxy spanning 170,000 light-years with asymmetric tidal arms rich in over a thousand bright star-forming regions.',
+      'A colossal face on spiral galaxy spanning 170,000 light years with asymmetric tidal arms rich in over a thousand bright star forming regions.',
     views: 375,
     favorites: 59,
     isFavorited: true,
@@ -454,10 +454,10 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     captureDate: '2026',
     location: 'Siding Spring, Australia (iTelescope)',
     bortleClass: 'Bortle 1',
-    coordinates: { ra: '18h 02m 23s', dec: '-23° 01′ 48″' },
+    coordinates: { ra: '18h 02m 23s', dec: '23° 01′ 48″ S' },
     distanceLightYears: '4,100 ly',
     optics: {
-      telescope: 'iTelescope T32 — Planewave CDK17 (432mm)',
+      telescope: 'iTelescope T32 Planewave CDK17 (432mm)',
       camera: 'FLI ProLine PL16803',
       mount: 'Paramount ME',
       focalLength: '2939mm',
@@ -487,10 +487,10 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     captureDate: '2026',
     location: 'Sierra Remote Observatory, CA (iTelescope)',
     bortleClass: 'Bortle 1',
-    coordinates: { ra: '12h 39m 59s', dec: '-11° 37′ 23″' },
+    coordinates: { ra: '12h 39m 59s', dec: '11° 37′ 23″ S' },
     distanceLightYears: '29.3M ly',
     optics: {
-      telescope: 'iTelescope T24 — Planewave CDK24 (610mm)',
+      telescope: 'iTelescope T24 Planewave CDK24 (610mm)',
       camera: 'FLI ProLine PL9000',
       mount: 'Planewave Ascension 200HR',
       focalLength: '3962mm',
@@ -500,7 +500,7 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
       subExposures: 'L · R · G · B',
     },
     story:
-      'An unbarred spiral galaxy in Virgo seen nearly edge-on, crowned by a luminous stellar core and a razor-sharp equatorial dust ring.',
+      'An unbarred spiral galaxy in Virgo seen nearly edge on, crowned by a luminous stellar core and a razor sharp equatorial dust ring.',
     views: 415,
     favorites: 67,
     isFavorited: true,
@@ -520,10 +520,10 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     captureDate: '2026',
     location: 'Siding Spring, Australia (iTelescope)',
     bortleClass: 'Bortle 1',
-    coordinates: { ra: '05h 38m 38s', dec: '-69° 05′ 42″' },
+    coordinates: { ra: '05h 38m 38s', dec: '69° 05′ 42″ S' },
     distanceLightYears: '160,000 ly',
     optics: {
-      telescope: 'iTelescope T32 — Planewave CDK17 (432mm)',
+      telescope: 'iTelescope T32 Planewave CDK17 (432mm)',
       camera: 'FLI ProLine PL16803',
       mount: 'Paramount ME',
       focalLength: '2939mm',
@@ -553,10 +553,10 @@ export const INITIAL_ASTRO_PHOTOS: AstroPhoto[] = [
     captureDate: '2026',
     location: 'Siding Spring, Australia (iTelescope)',
     bortleClass: 'Bortle 1',
-    coordinates: { ra: '13h 26m 47s', dec: '-47° 28′ 46″' },
+    coordinates: { ra: '13h 26m 47s', dec: '47° 28′ 46″ S' },
     distanceLightYears: '15,800 ly',
     optics: {
-      telescope: 'iTelescope T31 — Planewave CDK20 (510mm)',
+      telescope: 'iTelescope T31 Planewave CDK20 (510mm)',
       camera: 'FLI ProLine PL09000',
       mount: 'Paramount ME',
       focalLength: '3454mm',
