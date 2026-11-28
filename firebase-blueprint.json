@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "AstroCapture": {
+      "title": "AstroCapture",
+      "description": "An astrophotography capture uploaded exclusively by the archive owner (Aiman Sheikh).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique document identifier matching ^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Astronomical title of the deep-sky object",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "catalogId": {
+          "type": "string",
+          "description": "Astronomical catalog designation (e.g. NGC 7000, M33)",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "constellation": {
+          "type": "string",
+          "description": "Host constellation name",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "description": "Archive classification category",
+          "enum": ["Nebulae", "Galaxies", "Clusters", "Nightscapes"],
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Display plate URL or compressed data URI (under 400KB)",
+          "minLength": 1,
+          "maxLength": 450000
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "description": "Low-resolution 720px thumbnail URL or data URI (under 150KB)",
+          "minLength": 1,
+          "maxLength": 180000
+        },
+        "story": {
+          "type": "string",
+          "description": "Short Netflix-style description of the astronomical object",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "telescope": {
+          "type": "string",
+          "description": "Telescope or iTelescope rig designation",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "location": {
+          "type": "string",
+          "description": "Observatory location",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "captureDate": {
+          "type": "string",
+          "description": "Year or ISO date of capture",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the archive owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the capture is publicly visible in the archive"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of when the capture was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last capture update"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "catalogId",
+        "constellation",
+        "category",
+        "imageUrl",
+        "thumbnailUrl",
+        "story",
+        "telescope",
+        "location",
+        "captureDate",
+        "ownerId",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator lookup document keyed by UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Admin user UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        }
+      },
+      "required": ["uid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/captures/{captureId}": {
+      "schema": { "$ref": "#/entities/AstroCapture" },
+      "description": "Publicly readable astrophotography captures that can only be created, updated, or deleted by the verified archive owner."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Read-only admin registry lookup collection."
+    }
+  }
+}

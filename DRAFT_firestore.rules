@@ -1,0 +1,145 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Strict owner-only gate: Only Aiman Sheikh's verified Google account or a trusted /admins/{uid} document
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'aimansheikh00122@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidCategory(cat) {
+      return cat is string && cat.size() >= 1 && cat.size() <= 32 && (
+        cat == 'Nebulae' ||
+        cat == 'Galaxies' ||
+        cat == 'Clusters' ||
+        cat == 'Nightscapes'
+      );
+    }
+
+    // 3. Validation Blueprint for AstroCapture (synchronized with firebase-blueprint.json)
+    function isValidAstroCapture(data) {
+      return data.keys().hasAll([
+        'id',
+        'title',
+        'catalogId',
+        'constellation',
+        'category',
+        'imageUrl',
+        'thumbnailUrl',
+        'story',
+        'telescope',
+        'location',
+        'captureDate',
+        'ownerId',
+        'isPublic',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'title',
+        'catalogId',
+        'constellation',
+        'category',
+        'imageUrl',
+        'thumbnailUrl',
+        'story',
+        'telescope',
+        'location',
+        'captureDate',
+        'ownerId',
+        'isPublic',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+      data.catalogId is string && data.catalogId.size() >= 1 && data.catalogId.size() <= 100 &&
+      data.constellation is string && data.constellation.size() >= 1 && data.constellation.size() <= 80 &&
+      isValidCategory(data.category) &&
+      data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 450000 &&
+      data.thumbnailUrl is string && data.thumbnailUrl.size() >= 1 && data.thumbnailUrl.size() <= 180000 &&
+      data.story is string && data.story.size() <= 600 &&
+      data.telescope is string && data.telescope.size() >= 1 && data.telescope.size() <= 140 &&
+      data.location is string && data.location.size() >= 1 && data.location.size() <= 140 &&
+      data.captureDate is string && data.captureDate.size() >= 1 && data.captureDate.size() <= 32 &&
+      isValidId(data.ownerId) &&
+      data.ownerId == request.auth.uid &&
+      data.isPublic is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // 4. Collection: /captures/{captureId}
+    match /captures/{captureId} {
+      allow get: if isValidId(captureId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true;
+
+      allow create: if isAdmin() &&
+        isValidId(captureId) &&
+        isValidAstroCapture(incoming()) &&
+        incoming().id == captureId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(captureId) &&
+        isValidAstroCapture(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'catalogId',
+          'constellation',
+          'category',
+          'imageUrl',
+          'thumbnailUrl',
+          'story',
+          'telescope',
+          'location',
+          'captureDate',
+          'isPublic',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(captureId);
+    }
+
+    // 5. Collection: /admins/{adminId} (Immutable from client; read-only for owner)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

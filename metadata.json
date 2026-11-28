@@ -1,0 +1,6 @@
+{
+  "name": "Aether & Optics — Deep-Sky Astrophotography Archive",
+  "description": "Personal deep-sky astrophotography portfolio and Flickr-inspired celestial image archive featuring an interactive WebGL/Three.js cosmic nebula hero, GSAP and Framer Motion choreography, EXIF optical telemetry, and personal image vault.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
