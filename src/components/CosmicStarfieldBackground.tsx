@@ -33,10 +33,21 @@ export const CosmicStarfieldBackground: React.FC<CosmicStarfieldBackgroundProps>
     const mvVec = new THREE.Vector3();
     const clipVec = new THREE.Vector4();
 
-    const drawStaticFooterStars = () => {
+    let lastW = 0;
+    let lastH = 0;
+
+    const drawStaticFooterStars = (force = false) => {
       const w = Math.max(1, window.innerWidth);
       const h = Math.max(1, window.innerHeight);
-      const dpr = Math.min(window.devicePixelRatio || 1, isMobileViewport ? 1.25 : 1.5);
+      // On mobile browsers, scrolling hides/shows the URL bar (~56px height change).
+      // Ignore small vertical-only resizes so the background canvas never redraws during scroll.
+      if (!force && w === lastW && Math.abs(h - lastH) < 160) {
+        return;
+      }
+      lastW = w;
+      lastH = h;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobileViewport ? 1.0 : 1.5);
 
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -96,12 +107,12 @@ export const CosmicStarfieldBackground: React.FC<CosmicStarfieldBackgroundProps>
       }
     };
 
-    drawStaticFooterStars();
+    drawStaticFooterStars(true);
 
     let resizeTimer = 0;
     const handleResize = () => {
       window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(drawStaticFooterStars, 120);
+      resizeTimer = window.setTimeout(() => drawStaticFooterStars(false), 150);
     };
 
     window.addEventListener('resize', handleResize, { passive: true });

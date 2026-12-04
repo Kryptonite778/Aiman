@@ -29,7 +29,7 @@ const GravityWords: React.FC<{ text: string }> = ({ text }) => {
         <React.Fragment key={`${word}-${idx}`}>
           <span
             data-bh-gravity="true"
-            className="inline-block will-change-transform transform-gpu"
+            className="inline-block"
           >
             {word}
           </span>
@@ -109,15 +109,20 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ headerLogoRef }) => 
   useEffect(() => {
     const stageEl = footerStageRef.current;
     if (!stageEl) return;
+    let lastStageW = stageEl.clientWidth;
+    let lastStageH = stageEl.clientHeight;
     measureGravityBodies();
     const ro = new ResizeObserver(() => {
+      const w = stageEl.clientWidth;
+      const h = stageEl.clientHeight;
+      if (Math.abs(w - lastStageW) < 2 && Math.abs(h - lastStageH) < 2) return;
+      lastStageW = w;
+      lastStageH = h;
       measureGravityBodies();
     });
     ro.observe(stageEl);
-    window.addEventListener('resize', measureGravityBodies, { passive: true });
     return () => {
       ro.disconnect();
-      window.removeEventListener('resize', measureGravityBodies);
     };
   }, [measureGravityBodies]);
 
@@ -155,12 +160,15 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ headerLogoRef }) => 
 
       const shouldFallIn = inspiral.scrollTriggered || proximityCapture;
 
-      // progress represents elapsed infall time in seconds:
-      // 2.3s outer capture to the event horizon + 300.0s (5 full minutes) inside the event horizon
-      const OUTER_CAPTURE_DURATION = 2.3;
+      // progress represents elapsed time in seconds:
+      // 1.2s calm rest pause so the user sees the logo at home first
+      // + 16.0s very slow, graceful outer drift & spiral toward the event horizon rim
+      // + 300.0s (5 full minutes) ultra-slow time-dilated sinking inside the event horizon
+      const INITIAL_REST_DELAY = proximityCapture ? 0.0 : 1.2;
+      const OUTER_CAPTURE_DURATION = 16.0;
       const HORIZON_DROWNING_DURATION = 300.0; // 5 minutes
       const MAX_HORIZON_DILATION_TIME =
-        OUTER_CAPTURE_DURATION + HORIZON_DROWNING_DURATION;
+        INITIAL_REST_DELAY + OUTER_CAPTURE_DURATION + HORIZON_DROWNING_DURATION;
 
       if (shouldFallIn) {
         inspiral.progress = Math.min(
@@ -170,14 +178,17 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ headerLogoRef }) => 
       } else {
         // If user scrolls back up out of the footer, unwind smoothly back to rest position
         const unwindRate =
-          inspiral.progress > OUTER_CAPTURE_DURATION
-            ? Math.max(3.0, (inspiral.progress - OUTER_CAPTURE_DURATION) * 2.2)
-            : 1.85;
+          inspiral.progress > INITIAL_REST_DELAY + OUTER_CAPTURE_DURATION
+            ? Math.max(
+                4.5,
+                (inspiral.progress - INITIAL_REST_DELAY - OUTER_CAPTURE_DURATION) * 2.5
+              )
+            : 3.2;
         inspiral.progress = Math.max(0, inspiral.progress - dt * unwindRate);
       }
 
-      const tInfall = inspiral.progress;
-      if (tInfall <= 0.001) {
+      const activeInfallTime = Math.max(0, inspiral.progress - INITIAL_REST_DELAY);
+      if (activeInfallTime <= 0.001) {
         if (!inspiral.settled) {
           inspiral.settled = true;
           movingLogoEl.style.transform =
@@ -205,34 +216,34 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ headerLogoRef }) => 
         let brightness = 1.0;
         let diskEllipse = 1.0;
 
-        if (tInfall <= OUTER_CAPTURE_DURATION) {
-          // Phase 1: Outer Accretion Capture & Inspiral toward the Event Horizon Rim (0s -> 2.3s)
-          const u = tInfall / OUTER_CAPTURE_DURATION;
-          const eased = u * u * (3 - 2 * u);
-          radius = r0 - (r0 - horizonRimR) * Math.pow(eased, 0.9);
-          // 1.25 revolutions during outer approach
-          thetaOffset = 1.25 * Math.PI * 2 * (0.45 * u + 0.55 * u * u);
+        // Total gentle angular revolution before reaching the event horizon rim (0.65 of a turn over 16 seconds)
+        const OUTER_REVOLUTIONS_RAD = 0.65 * Math.PI * 2;
+
+        if (activeInfallTime <= OUTER_CAPTURE_DURATION) {
+          // Phase 1: Slow, graceful outer approach toward the Event Horizon Rim (0s -> 16.0s)
+          const u = activeInfallTime / OUTER_CAPTURE_DURATION;
+          // Gentle ease-in-out so it starts very slowly when the user first sees it
+          const eased = Math.pow(u, 1.65) * (3 - 2 * u);
+          radius = r0 - (r0 - horizonRimR) * eased;
+          thetaOffset = OUTER_REVOLUTIONS_RAD * Math.pow(u, 1.35);
           scale = 1.0 - 0.34 * eased; // reaches 0.66 at the event horizon rim (clearly visible)
           opacity = 1.0 - 0.05 * eased; // 0.95 opacity at event horizon
           brightness = 1.0 - 0.08 * eased; // 0.92 brightness at event horizon
           diskEllipse = 1.0 - 0.22 * eased;
         } else {
-          // Phase 2: Event Horizon Gravitational Time Dilation (takes a full 5 minutes / 300s to go all the way in!)
-          // Once past the event horizon, time slows so dramatically for us that the logo stays clearly visible,
-          // creeping and circling ultra-slowly for 5 full minutes before finally disappearing into the center.
-          const tHorizon = tInfall - OUTER_CAPTURE_DURATION;
+          // Phase 2: Event Horizon Gravitational Time Dilation (takes a full 5 minutes / 300s to go all the way in)
+          const tHorizon = activeInfallTime - OUTER_CAPTURE_DURATION;
           const horizonFrac = Math.min(
             1,
             tHorizon / HORIZON_DROWNING_DURATION
           );
-          const baseThetaAtHorizon = 1.25 * Math.PI * 2;
+          const baseThetaAtHorizon = OUTER_REVOLUTIONS_RAD;
 
           // Asymptotic 5-minute radial creep from horizonRimR to 0
           const slowProgress = 1 - Math.pow(1 - horizonFrac, 1.65);
           radius = horizonRimR * (1 - slowProgress);
 
           // Ultra-slow time-dilated circling around the black hole core over 5 minutes
-          // (~1 revolution every 38 seconds, gradually slowing further as it sinks deeper)
           const dilatedAngularRate = 0.165 / (1 + horizonFrac * 1.4);
           thetaOffset = baseThetaAtHorizon + tHorizon * dilatedAngularRate;
 
@@ -255,7 +266,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ headerLogoRef }) => 
 
         movingLogoEl.style.transform = `translate3d(${dx.toFixed(
           2
-        )}px, ${dy.toFixed(2)}px, 0px) rotate(${(rotDeg * 0.28).toFixed(
+        )}px, ${dy.toFixed(2)}px, 0px) rotate(${(rotDeg * 0.16).toFixed(
           1
         )}deg) scale(${scale.toFixed(4)})`;
         movingLogoEl.style.opacity = `${opacity.toFixed(3)}`;
@@ -451,26 +462,47 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ headerLogoRef }) => 
             </div>
 
             {/* Clean unboxed role metadata with typographic separators */}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#C8CDD9] [text-shadow:0_0_14px_rgba(255,255,255,0.14)]">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-[#C8CDD9] [text-shadow:0_0_14px_rgba(255,255,255,0.14)]">
+              <span
+                data-bh-gravity="true"
+                className="inline-block text-white font-medium [text-shadow:0_0_16px_rgba(255,255,255,0.28)]"
+              >
+                Astrophotographer at
+              </span>
               <a
                 href="https://durbin.cc"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-bh-gravity="true"
-                className="pointer-events-auto inline-block will-change-transform transform-gpu text-white font-medium [text-shadow:0_0_16px_rgba(255,255,255,0.28)] hover:underline underline-offset-4 transition-colors"
+                className="pointer-events-auto inline-block text-white font-medium [text-shadow:0_0_16px_rgba(255,255,255,0.28)] hover:underline underline-offset-4 transition-colors"
               >
-                Astrophotographer at Durbin
+                Durbin
               </a>
+              <span
+                data-bh-gravity="true"
+                className="inline-block text-white font-medium [text-shadow:0_0_16px_rgba(255,255,255,0.28)]"
+              >
+                (
+                <a
+                  href="https://cassa.site"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pointer-events-auto hover:underline underline-offset-4 transition-colors"
+                >
+                  CASSA
+                </a>
+                )
+              </span>
               <span
                 aria-hidden="true"
                 data-bh-gravity="true"
-                className="inline-block will-change-transform transform-gpu text-[#A6ACBA]"
+                className="inline-block text-[#A6ACBA] px-0.5"
               >
                 ·
               </span>
               <span
                 data-bh-gravity="true"
-                className="inline-block will-change-transform transform-gpu text-[#DCE0EC] [text-shadow:0_0_14px_rgba(255,255,255,0.16)]"
+                className="inline-block text-[#DCE0EC] [text-shadow:0_0_14px_rgba(255,255,255,0.16)]"
               >
                 Dhaka, Bangladesh
               </span>
@@ -482,9 +514,20 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ headerLogoRef }) => 
                 target="_blank"
                 rel="noopener noreferrer"
                 data-bh-gravity="true"
-                className="pointer-events-auto inline-flex items-center gap-1 will-change-transform transform-gpu hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+                className="pointer-events-auto inline-flex items-center gap-1 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
               >
                 <span>Durbin</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#C8CDD9]" />
+              </a>
+
+              <a
+                href="https://cassa.site"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-bh-gravity="true"
+                className="pointer-events-auto inline-flex items-center gap-1 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>CASSA</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-[#C8CDD9]" />
               </a>
 
@@ -493,7 +536,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ headerLogoRef }) => 
                 target="_blank"
                 rel="noopener noreferrer"
                 data-bh-gravity="true"
-                className="pointer-events-auto inline-flex items-center gap-1 will-change-transform transform-gpu hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+                className="pointer-events-auto inline-flex items-center gap-1 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
               >
                 <span>LinkedIn</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-[#C8CDD9]" />
@@ -504,7 +547,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ headerLogoRef }) => 
                 target="_blank"
                 rel="noopener noreferrer"
                 data-bh-gravity="true"
-                className="pointer-events-auto inline-flex items-center gap-1 will-change-transform transform-gpu hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+                className="pointer-events-auto inline-flex items-center gap-1 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
               >
                 <span>GitHub</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-[#C8CDD9]" />
@@ -512,32 +555,57 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ headerLogoRef }) => 
             </div>
           </div>
 
-          {/* Right Column: Short, Humanized Introduction about Remote iTelescope Imaging from Dhaka */}
+          {/* Right Column: Bio about Durbin (CASSA), Remote iTelescope Imaging, Siril/GraXpert/Python */}
           <div className="lg:col-span-7">
             <div className="space-y-4 text-sm sm:text-base text-[#D0D5E2] [text-shadow:0_1px_16px_rgba(255,255,255,0.16)] leading-relaxed max-w-2xl">
               <p>
-                <GravityWords text="Hey, I’m Aiman. I’m an Astrophotographer at" />{' '}
+                <GravityWords text="Hey, I’m Aiman an Astrophotographer at" />{' '}
                 <a
                   href="https://durbin.cc"
                   target="_blank"
                   rel="noopener noreferrer"
                   data-bh-gravity="true"
-                  className="pointer-events-auto inline-block will-change-transform transform-gpu text-white font-medium [text-shadow:0_0_16px_rgba(255,255,255,0.3)] hover:underline underline-offset-4 transition-colors"
+                  className="pointer-events-auto inline-block text-white font-medium [text-shadow:0_0_16px_rgba(255,255,255,0.3)] hover:underline underline-offset-4 transition-colors"
                 >
                   Durbin
                 </a>{' '}
-                <GravityWords text="and spend my time working with software, Linux systems, and data pipelines. Because the city skies of Dhaka aren’t very friendly for deep sky astrophotography, I use remote observatories through" />{' '}
                 <span
                   data-bh-gravity="true"
-                  className="inline-block will-change-transform transform-gpu text-white font-medium [text-shadow:0_0_16px_rgba(255,255,255,0.3)]"
+                  className="inline-block text-white font-medium [text-shadow:0_0_16px_rgba(255,255,255,0.3)]"
+                >
+                  (
+                  <a
+                    href="https://cassa.site"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pointer-events-auto hover:underline underline-offset-4 transition-colors"
+                  >
+                    CASSA
+                  </a>
+                  )
+                </span>{' '}
+                <GravityWords text="and Systems/Software Engineer based in Dhaka. Working under heavy urban light pollution, I operate remote observatories via" />{' '}
+                <span
+                  data-bh-gravity="true"
+                  className="inline-block text-white font-medium [text-shadow:0_0_16px_rgba(255,255,255,0.3)]"
                 >
                   iTelescope
                 </span>{' '}
-                <GravityWords text="to point telescopes under dark skies at the exact celestial objects I want to capture." />
+                <GravityWords text="and process narrowband and broadband deep sky datasets using Siril, GraXpert, and Python." />
               </p>
 
               <p>
-                <GravityWords text="I built this site as a simple, personal home for the deep space images I’ve imaged and processed, away from noisy social feeds." />
+                <GravityWords text="Alongside developing the web archive for" />{' '}
+                <a
+                  href="https://durbin.cc"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-bh-gravity="true"
+                  className="pointer-events-auto inline-block text-white font-medium [text-shadow:0_0_16px_rgba(255,255,255,0.3)] hover:underline underline-offset-4 transition-colors"
+                >
+                  Durbin
+                </a>{' '}
+                <GravityWords text="in astronomy outreach program in Bangladesh." />
               </p>
             </div>
           </div>

@@ -21,11 +21,7 @@ const HeroSlideCard: React.FC<{
       data-carousel-card="true"
       data-solar-card="true"
       onClick={() => onSelect(photo)}
-      style={{
-        boxShadow:
-          'inset var(--sun-rim-x, 0px) var(--sun-rim-y, -1px) 1.5px 0px rgba(255, 242, 214, calc(var(--sun-irradiance, 0.22) * 0.92)), 0 12px 32px -12px rgba(0, 0, 0, 0.85)',
-      }}
-      className="pointer-events-auto group relative w-[235px] sm:w-[340px] md:w-[400px] aspect-[16/10] shrink-0 rounded-xl overflow-hidden bg-[#0B0B0E]/90 border border-white/[0.08] cursor-pointer select-none transform-gpu [backface-visibility:hidden]"
+      className="pointer-events-auto group relative w-[235px] sm:w-[340px] md:w-[400px] aspect-[16/10] shrink-0 rounded-xl overflow-hidden bg-[#0B0B0E] border border-white/[0.09] cursor-pointer select-none sm:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.85)]"
     >
       {!imgError ? (
         <img
@@ -33,9 +29,9 @@ const HeroSlideCard: React.FC<{
           alt={photo.title}
           referrerPolicy="no-referrer"
           decoding="async"
-          loading="lazy"
+          loading="eager"
           onError={() => setImgError(true)}
-          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] transform-gpu [backface-visibility:hidden]"
+          className="w-full h-full object-cover sm:transition-transform sm:duration-700 sm:ease-out sm:group-hover:scale-[1.04]"
           draggable={false}
         />
       ) : (
@@ -45,10 +41,10 @@ const HeroSlideCard: React.FC<{
         </div>
       )}
 
-      {/* Real-physics directional solar specular reflection across card face & edge */}
+      {/* Real-physics directional solar specular reflection across card face & edge (desktop GPU only) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 mix-blend-screen"
+        className="hidden sm:block pointer-events-none absolute inset-0 mix-blend-screen"
         style={{
           background:
             'radial-gradient(290px circle at var(--sun-x, 50%) var(--sun-y, 0%), rgba(255, 244, 222, calc(var(--sun-irradiance, 0.2) * 0.52)), rgba(255, 190, 112, calc(var(--sun-irradiance, 0.2) * 0.2)) 44%, transparent 78%)',
@@ -56,7 +52,7 @@ const HeroSlideCard: React.FC<{
       />
 
       {/* Subtle hover-only title reveal illuminated by emerging sunlight */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+      <div className="hidden sm:flex pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 items-end p-4">
         <span
           data-solar-text="true"
           className="text-xs sm:text-sm font-medium tracking-tight text-white translate-y-1 group-hover:translate-y-0 transition-transform duration-300"
@@ -80,8 +76,6 @@ export const CosmicHeroCanvas: React.FC<CosmicHeroCanvasProps> = ({
   const actionsRef = useRef<HTMLDivElement | null>(null);
   const trackTopRef = useRef<HTMLDivElement | null>(null);
   const trackBottomRef = useRef<HTMLDivElement | null>(null);
-  const tweenTopRef = useRef<gsap.core.Tween | null>(null);
-  const tweenBottomRef = useRef<gsap.core.Tween | null>(null);
 
   // Split all photos evenly across the two sliding rows and duplicate for a seamless infinite loop
   const midPoint = Math.ceil(photos.length / 2);
@@ -92,7 +86,7 @@ export const CosmicHeroCanvas: React.FC<CosmicHeroCanvasProps> = ({
   const topRowLoop = [...topRowBase, ...topRowBase];
   const bottomRowLoop = [...bottomRowBase, ...bottomRowBase];
 
-  // Ensure smooth autoplay across mobile & desktop browsers and pause video + GSAP tracks when offscreen
+  // Ensure smooth autoplay across mobile & desktop browsers and pause video + CSS tracks when offscreen
   useEffect(() => {
     const heroEl = heroRef.current;
     const vid = videoRef.current;
@@ -106,14 +100,17 @@ export const CosmicHeroCanvas: React.FC<CosmicHeroCanvasProps> = ({
 
     const io = new IntersectionObserver(
       ([entry]) => {
+        const playState = entry.isIntersecting ? 'running' : 'paused';
+        if (trackTopRef.current) {
+          trackTopRef.current.style.animationPlayState = playState;
+        }
+        if (trackBottomRef.current) {
+          trackBottomRef.current.style.animationPlayState = playState;
+        }
         if (entry.isIntersecting) {
           vid?.play().catch(() => {});
-          tweenTopRef.current?.resume();
-          tweenBottomRef.current?.resume();
         } else {
           vid?.pause();
-          tweenTopRef.current?.pause();
-          tweenBottomRef.current?.pause();
         }
       },
       { rootMargin: '150px', threshold: 0 }
@@ -122,19 +119,16 @@ export const CosmicHeroCanvas: React.FC<CosmicHeroCanvasProps> = ({
     return () => io.disconnect();
   }, []);
 
-  // Real-Physics Solar Photometry, Inverse-Square Irradiance & Directional Specular Reflection Engine (Zero GPU Readback Stalls)
+  // Real-Physics Solar Photometry, Inverse-Square Irradiance & Directional Specular Reflection Engine
+  // Zero per-frame getBoundingClientRect() on mobile -> zero layout thrashing on Redmi Note 8 Pro & Android phones
   useEffect(() => {
     const vid = videoRef.current;
     const heroEl = heroRef.current;
     if (!vid || !heroEl) return;
 
-    let rafId = 0;
-    let frameTick = 0;
-    let smoothedFlux = 0.18;
-    let isHeroOnScreen = true;
-
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-solar-card="true"]'));
-    const texts = Array.from(document.querySelectorAll<HTMLElement>('[data-solar-text="true"]'));
+    const isMobileViewport =
+      window.matchMedia('(max-width: 768px)').matches ||
+      window.matchMedia('(pointer: coarse)').matches;
 
     // Exact analytical photometric curve of the 30s eclipse video (dark corona 0-2.6s -> diamond-ring ignition 2.6-6.5s -> full solar emergence 6.5-30s)
     const evaluateAnalyticalSolarCurve = (t: number): number => {
@@ -150,6 +144,27 @@ export const CosmicHeroCanvas: React.FC<CosmicHeroCanvasProps> = ({
       return 1.0;
     };
 
+    // On mobile phones, use a single lightweight shadow so the GPU does zero multi-pass blur rasterization while hero slides glide
+    if (isMobileViewport) {
+      const heroTexts = [headingRef.current, subRef.current].filter(
+        Boolean
+      ) as HTMLElement[];
+      const staticShadow = '0px 2px 10px rgba(0, 0, 0, 0.88)';
+      for (let i = 0; i < heroTexts.length; i++) {
+        heroTexts[i].style.textShadow = staticShadow;
+      }
+      return;
+    }
+
+    // Desktop Full Per-Card Directional Specular & Fresnel Rim Reflection
+    let rafId = 0;
+    let frameTick = 0;
+    let smoothedFlux = 0.18;
+    let isHeroOnScreen = true;
+
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-solar-card="true"]'));
+    const texts = Array.from(document.querySelectorAll<HTMLElement>('[data-solar-text="true"]'));
+
     const updateSolarPhysics = () => {
       if (!isHeroOnScreen) {
         rafId = 0;
@@ -157,8 +172,8 @@ export const CosmicHeroCanvas: React.FC<CosmicHeroCanvasProps> = ({
       }
       frameTick++;
 
-      // Update at ~12Hz (every 5th frame) with zero canvas readback for locked 60/120fps scrolling
-      if (frameTick % 5 === 0) {
+      // Update at ~10Hz (every 6th frame) on desktop
+      if (frameTick % 6 === 0) {
         const vidRect = vid.getBoundingClientRect();
         if (vidRect.bottom > -120 && vidRect.top < window.innerHeight + 120) {
           const sunViewportX = vidRect.left + vidRect.width * 0.515;
@@ -251,10 +266,8 @@ export const CosmicHeroCanvas: React.FC<CosmicHeroCanvasProps> = ({
     };
   }, [photos.length]);
 
-  // GSAP Entrance & Continuous Gentle Opposite-Direction Sliding Choreography
+  // Entrance Headline Choreography (Sliding tracks run on the GPU compositor via CSS keyframes for zero main-thread lag)
   useEffect(() => {
-    gsap.ticker.lagSmoothing(1000, 16);
-
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
       tl.fromTo(
@@ -274,60 +287,10 @@ export const CosmicHeroCanvas: React.FC<CosmicHeroCanvasProps> = ({
           { opacity: 1, y: 0, duration: 0.7 },
           '-=0.5'
         );
-
-      // Row 1: Gently slides right-to-left (-50%) with hardware 3D compositing
-      if (trackTopRef.current) {
-        gsap.set(trackTopRef.current, { force3D: true, z: 0.01 });
-        tweenTopRef.current = gsap.fromTo(
-          trackTopRef.current,
-          { xPercent: 0 },
-          {
-            xPercent: -50,
-            duration: 85,
-            ease: 'none',
-            force3D: true,
-            repeat: -1,
-          }
-        );
-      }
-
-      // Row 2: Gently slides left-to-right (-50% -> 0%) with hardware 3D compositing
-      if (trackBottomRef.current) {
-        gsap.set(trackBottomRef.current, { force3D: true, z: 0.01 });
-        tweenBottomRef.current = gsap.fromTo(
-          trackBottomRef.current,
-          { xPercent: -50 },
-          {
-            xPercent: 0,
-            duration: 94,
-            ease: 'none',
-            force3D: true,
-            repeat: -1,
-          }
-        );
-      }
     }, heroRef);
 
     return () => ctx.revert();
-  }, [photos.length]);
-
-  const handleTrackMouseEnter = () => {
-    if (tweenTopRef.current) {
-      gsap.to(tweenTopRef.current, { timeScale: 0.3, duration: 0.9, ease: 'power2.out' });
-    }
-    if (tweenBottomRef.current) {
-      gsap.to(tweenBottomRef.current, { timeScale: 0.3, duration: 0.9, ease: 'power2.out' });
-    }
-  };
-
-  const handleTrackMouseLeave = () => {
-    if (tweenTopRef.current) {
-      gsap.to(tweenTopRef.current, { timeScale: 1, duration: 0.9, ease: 'power2.out' });
-    }
-    if (tweenBottomRef.current) {
-      gsap.to(tweenBottomRef.current, { timeScale: 1, duration: 0.9, ease: 'power2.out' });
-    }
-  };
+  }, []);
 
   return (
     <section
@@ -337,7 +300,7 @@ export const CosmicHeroCanvas: React.FC<CosmicHeroCanvasProps> = ({
       {/* Hero Video Stage blended over the site-wide footer starfield background */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-2 sm:top-0 sm:h-[86%] flex justify-center overflow-hidden mix-blend-screen"
+        className="pointer-events-none absolute inset-x-0 top-2 sm:top-0 sm:h-[86%] flex justify-center overflow-hidden sm:mix-blend-screen"
       >
         <div className="relative w-full max-w-[540px] sm:max-w-none h-[270px] sm:h-full">
           <video
@@ -347,7 +310,7 @@ export const CosmicHeroCanvas: React.FC<CosmicHeroCanvasProps> = ({
             loop
             muted
             playsInline
-            preload="auto"
+            preload="metadata"
             className="w-full h-full object-contain sm:object-cover object-center transform-gpu"
           />
 
@@ -377,10 +340,18 @@ export const CosmicHeroCanvas: React.FC<CosmicHeroCanvasProps> = ({
         <p
           ref={subRef}
           data-solar-text="true"
-          className="text-xs sm:text-base text-[#C4C8D4] font-normal max-w-xl mx-auto leading-relaxed mb-6 sm:mb-7"
+          className="text-xs sm:text-base text-[#C4C8D4] font-normal max-w-2xl mx-auto leading-relaxed mb-6 sm:mb-7"
         >
-          A personal astrophotography portfolio of distant nebulae, galaxies, and star clusters
-          imaged under dark skies
+          Long exposure deep sky plates, narrowband &amp; broadband imaging, and astronomical web
+          archives captured remotely and built by Aiman Sheikh, Astrophotographer at{' '}
+          <a
+            href="https://durbin.cc"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#F5F5F7] hover:text-white underline decoration-white/30 hover:decoration-white underline-offset-4 transition-colors"
+          >
+            Durbin
+          </a>
         </p>
 
         <div ref={actionsRef} className="flex items-center justify-center">
@@ -394,21 +365,17 @@ export const CosmicHeroCanvas: React.FC<CosmicHeroCanvasProps> = ({
         </div>
       </div>
 
-      {/* Gently Sliding Dual-Direction Hero Image Streams */}
-      <div
-        onMouseEnter={handleTrackMouseEnter}
-        onMouseLeave={handleTrackMouseLeave}
-        className="relative z-10 space-y-4 sm:space-y-5"
-      >
+      {/* Gently Sliding Dual-Direction Hero Image Streams (Compositor-Driven CSS Keyframes) */}
+      <div className="hero-marquee-group relative z-10 space-y-4 sm:space-y-5">
         {/* Left & Right Edge Fade Masks */}
         <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-32 z-20 bg-gradient-to-r from-[#060608]/90 to-transparent" />
         <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-32 z-20 bg-gradient-to-l from-[#060608]/90 to-transparent" />
 
-        {/* Stream 1: Gently slides right-to-left */}
+        {/* Stream 1: Gently slides right-to-left on GPU compositor */}
         <div className="overflow-hidden w-full">
           <div
             ref={trackTopRef}
-            className="flex items-center gap-4 sm:gap-5 w-max px-2 will-change-transform transform-gpu [backface-visibility:hidden]"
+            className="hero-marquee-left flex items-center gap-4 sm:gap-5 w-max px-2"
           >
             {topRowLoop.map((photo, idx) => (
               <HeroSlideCard
@@ -420,11 +387,11 @@ export const CosmicHeroCanvas: React.FC<CosmicHeroCanvasProps> = ({
           </div>
         </div>
 
-        {/* Stream 2: Gently slides left-to-right */}
+        {/* Stream 2: Gently slides left-to-right on GPU compositor */}
         <div className="overflow-hidden w-full">
           <div
             ref={trackBottomRef}
-            className="flex items-center gap-4 sm:gap-5 w-max px-2 will-change-transform transform-gpu [backface-visibility:hidden]"
+            className="hero-marquee-right flex items-center gap-4 sm:gap-5 w-max px-2"
           >
             {bottomRowLoop.map((photo, idx) => (
               <HeroSlideCard

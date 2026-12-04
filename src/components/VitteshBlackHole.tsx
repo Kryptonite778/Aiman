@@ -390,7 +390,7 @@ export interface ShootingStarStyle {
 }
 
 export const SHOOTING_STAR_TYPES: readonly ShootingStarStyle[] = [
-  // 1. Swift Long Optical White Meteor (cruiseSpeed increased by 60%: 245 -> 392)
+  // 1. Swift Long Optical White Meteor (cruiseSpeed increased by 15%: 392 -> 451)
   {
     headRgb: '255, 255, 255',
     tailRgb: '242, 247, 255',
@@ -398,9 +398,9 @@ export const SHOOTING_STAR_TYPES: readonly ShootingStarStyle[] = [
     headRadius: 1.05,
     widthScale: 0.74,
     maxTrail: 54,
-    cruiseSpeed: 392,
+    cruiseSpeed: 451,
   },
-  // 2. Extended Luminous White Streak (cruiseSpeed increased by 60%: 215 -> 344)
+  // 2. Extended Luminous White Streak (cruiseSpeed increased by 15%: 344 -> 396)
   {
     headRgb: '255, 255, 255',
     tailRgb: '247, 250, 255',
@@ -408,9 +408,9 @@ export const SHOOTING_STAR_TYPES: readonly ShootingStarStyle[] = [
     headRadius: 1.18,
     widthScale: 0.88,
     maxTrail: 66,
-    cruiseSpeed: 344,
+    cruiseSpeed: 396,
   },
-  // 3. Graceful Medium-Long White Filament (cruiseSpeed increased by 60%: 225 -> 360)
+  // 3. Graceful Medium-Long White Filament (cruiseSpeed increased by 15%: 360 -> 414)
   {
     headRgb: '255, 255, 255',
     tailRgb: '240, 246, 255',
@@ -418,9 +418,9 @@ export const SHOOTING_STAR_TYPES: readonly ShootingStarStyle[] = [
     headRadius: 1.1,
     widthScale: 0.8,
     maxTrail: 60,
-    cruiseSpeed: 360,
+    cruiseSpeed: 414,
   },
-  // 4. Fine Needle White Meteoroid (cruiseSpeed increased by 60%: 250 -> 400)
+  // 4. Fine Needle White Meteoroid (cruiseSpeed increased by 15%: 400 -> 460)
   {
     headRgb: '255, 255, 255',
     tailRgb: '238, 244, 255',
@@ -428,9 +428,9 @@ export const SHOOTING_STAR_TYPES: readonly ShootingStarStyle[] = [
     headRadius: 0.96,
     widthScale: 0.66,
     maxTrail: 48,
-    cruiseSpeed: 400,
+    cruiseSpeed: 460,
   },
-  // 5. Deep-Space Long White Grazer (cruiseSpeed increased by 60%: 205 -> 328)
+  // 5. Deep-Space Long White Grazer (cruiseSpeed increased by 15%: 328 -> 377)
   {
     headRgb: '255, 255, 255',
     tailRgb: '244, 249, 255',
@@ -438,7 +438,7 @@ export const SHOOTING_STAR_TYPES: readonly ShootingStarStyle[] = [
     headRadius: 1.14,
     widthScale: 0.84,
     maxTrail: 62,
-    cruiseSpeed: 328,
+    cruiseSpeed: 377,
   },
 ] as const;
 
@@ -940,8 +940,8 @@ export const VitteshBlackHole: React.FC<VitteshBlackHoleProps> = ({
         maxAge: 16.0,
       });
 
-      // Faster arrival cadence matching the 60% speed increase
-      nextStarSpawnTime = now + 560 + Math.random() * 680;
+      // Faster arrival cadence matching the 15% speed increase
+      nextStarSpawnTime = now + 485 + Math.random() * 590;
     };
 
     const stepAndDrawShootingStars = (dt: number, now: number) => {
@@ -1522,10 +1522,17 @@ export const VitteshBlackHole: React.FC<VitteshBlackHoleProps> = ({
     };
 
     const maxDpr = isSoftwareGl ? 1 : isMobile ? 1.0 : 1.35;
+    let hasSizedOnce = false;
 
     const handleResize = () => {
-      stageWidth = Math.max(1, mountEl.clientWidth);
-      stageHeight = Math.max(1, mountEl.clientHeight);
+      const nextW = Math.max(1, mountEl.clientWidth);
+      const nextH = Math.max(1, mountEl.clientHeight);
+      if (hasSizedOnce && nextW === stageWidth && nextH === stageHeight) {
+        return;
+      }
+      hasSizedOnce = true;
+      stageWidth = nextW;
+      stageHeight = nextH;
       const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
       if (cometCanvas) {
@@ -1827,6 +1834,15 @@ export const VitteshBlackHole: React.FC<VitteshBlackHoleProps> = ({
             returning = false;
           }
         }
+
+        // Keep the black hole's accretion disk at its exact resting viewing angle relative to the camera's line of sight
+        // at every dragged position across the footer so the disk never turns edge-on (paper-thin invisible line) when dragged downward!
+        camDirTemp.copy(camera.position).sub(primaryHole.home).normalize();
+        edgeTemp
+          .copy(camera.position)
+          .sub(primaryHole.core.position)
+          .normalize();
+        primaryHole.core.quaternion.setFromUnitVectors(camDirTemp, edgeTemp);
 
         updateLocalHoleBounds(delta);
 

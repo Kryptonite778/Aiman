@@ -40,7 +40,37 @@ export default function App() {
   const [activeFilter, setActiveFilter] = useState<FilterTab>('ALL');
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
   const [isUploadOpen, setIsUploadOpen] = useState<boolean>(false);
+  const [isHeaderHidden, setIsHeaderHidden] = useState<boolean>(false);
   const headerLogoRef = React.useRef<HTMLDivElement | null>(null);
+
+  // Hide header logo upward when scrolling down the page (pushing page up), and pop it back down when scrolling back
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let ticking = false;
+
+    const handleScrollDirection = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const currentY = window.scrollY;
+        const delta = currentY - lastY;
+
+        if (currentY <= 24) {
+          setIsHeaderHidden(false);
+        } else if (delta > 6) {
+          setIsHeaderHidden(true);
+        } else if (delta < -6) {
+          setIsHeaderHidden(false);
+        }
+
+        lastY = currentY;
+        ticking = false;
+      });
+    };
+
+    window.addEventListener('scroll', handleScrollDirection, { passive: true });
+    return () => window.removeEventListener('scroll', handleScrollDirection);
+  }, []);
 
   const isOwner = useMemo(() => {
     return Boolean(
@@ -157,21 +187,6 @@ export default function App() {
     [photos, selectedPhotoId]
   );
 
-  // Pre-decode only the active and adjacent full-resolution plates when lightbox is open
-  useEffect(() => {
-    if (!selectedPhotoId || filteredPhotos.length === 0) return;
-    const idx = filteredPhotos.findIndex((p) => p.id === selectedPhotoId);
-    if (idx === -1) return;
-    const prevIdx = idx <= 0 ? filteredPhotos.length - 1 : idx - 1;
-    const nextIdx = idx >= filteredPhotos.length - 1 ? 0 : idx + 1;
-    [filteredPhotos[idx], filteredPhotos[prevIdx], filteredPhotos[nextIdx]].forEach((p) => {
-      if (!p) return;
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = p.imageUrl;
-    });
-  }, [selectedPhotoId, filteredPhotos]);
-
   const handleOwnerLogout = async () => {
     await signOut(auth);
     setIsUploadOpen(false);
@@ -267,7 +282,11 @@ export default function App() {
       )}
 
       {/* Completely Transparent Floating Header: Centered Signature Logo + Owner-Only Upload Control */}
-      <header className="fixed top-0 inset-x-0 z-40 grid grid-cols-3 items-center px-6 py-4 bg-transparent pointer-events-none">
+      <header
+        className={`fixed top-0 inset-x-0 z-40 grid grid-cols-3 items-center px-6 py-4 bg-transparent pointer-events-none transition-all duration-300 ease-out transform-gpu ${
+          isHeaderHidden ? '-translate-y-full opacity-0' : 'translate-y-0 opacity-100'
+        }`}
+      >
         {/* Left balancer for true optical centering */}
         <div aria-hidden="true" />
 
