@@ -4,7 +4,7 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import { onAuthStateChanged, signOut, User } from 'firebase/auth';
 import {
   collection,
   doc,
@@ -14,7 +14,7 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
-import { Lock, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { AstroCategory, AstroPhoto, INITIAL_ASTRO_PHOTOS } from './data/astroPhotos';
 import { CosmicHeroCanvas } from './components/CosmicHeroCanvas';
 import { FilterTab, PhotoStream } from './components/PhotoStream';
@@ -27,7 +27,6 @@ import {
   auth,
   BLUEPRINT_CONSTRAINTS,
   db,
-  googleProvider,
   handleFirestoreError,
   OperationType,
   OWNER_EMAIL,
@@ -137,18 +136,6 @@ export default function App() {
     return [...cloudCaptures, ...INITIAL_ASTRO_PHOTOS];
   }, [cloudCaptures]);
 
-  // Background pre-decode of full-resolution display plates so opening or switching photos is instant
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      photos.forEach((p) => {
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = p.imageUrl;
-      });
-    }, 600);
-    return () => window.clearTimeout(timer);
-  }, [photos]);
-
   const filteredPhotos = useMemo(() => {
     return photos.filter((photo) => {
       if (activeFilter === 'FAVORITES' && !photo.isFavorited) return false;
@@ -170,17 +157,20 @@ export default function App() {
     [photos, selectedPhotoId]
   );
 
-  const handleOwnerLogin = async () => {
-    try {
-      const cred = await signInWithPopup(auth, googleProvider);
-      if (cred.user.email?.toLowerCase() !== OWNER_EMAIL.toLowerCase()) {
-        setAuthNotice('Upload access is restricted exclusively to Aiman Sheikh.');
-        await signOut(auth);
-      }
-    } catch {
-      // User closed popup
-    }
-  };
+  // Pre-decode only the active and adjacent full-resolution plates when lightbox is open
+  useEffect(() => {
+    if (!selectedPhotoId || filteredPhotos.length === 0) return;
+    const idx = filteredPhotos.findIndex((p) => p.id === selectedPhotoId);
+    if (idx === -1) return;
+    const prevIdx = idx <= 0 ? filteredPhotos.length - 1 : idx - 1;
+    const nextIdx = idx >= filteredPhotos.length - 1 ? 0 : idx + 1;
+    [filteredPhotos[idx], filteredPhotos[prevIdx], filteredPhotos[nextIdx]].forEach((p) => {
+      if (!p) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = p.imageUrl;
+    });
+  }, [selectedPhotoId, filteredPhotos]);
 
   const handleOwnerLogout = async () => {
     await signOut(auth);
@@ -263,7 +253,12 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#060608] text-[#F5F5F7] flex flex-col">
+    <div className="relative min-h-screen bg-[#060608] text-[#F5F5F7] flex flex-col">
+      {/* Site-wide Footer Starfield & White Shooting Stars Background from Header to Bottom */}
+      <div className="pointer-events-none fixed inset-0 z-0">
+        <CosmicStarfieldBackground />
+      </div>
+
       {/* Temporary non-owner restriction banner */}
       {authNotice && (
         <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#111216] border border-white/15 text-xs text-[#F5F5F7] shadow-xl">
@@ -295,7 +290,7 @@ export default function App() {
 
         {/* Right: Add Capture button is ONLY visible when authenticated as Aiman Sheikh */}
         <div className="flex items-center justify-end gap-1.5 shrink-0">
-          {isOwner ? (
+          {isOwner && (
             <>
               <button
                 type="button"
@@ -314,22 +309,12 @@ export default function App() {
                 <LogOut className="w-3.5 h-3.5" />
               </button>
             </>
-          ) : (
-            <button
-              type="button"
-              onClick={handleOwnerLogin}
-              title="Owner Sign In"
-              aria-label="Owner Sign In"
-              className="pointer-events-auto p-1.5 rounded-full text-white/25 hover:text-white/75 transition-colors cursor-pointer"
-            >
-              <Lock className="w-3.5 h-3.5" />
-            </button>
           )}
         </div>
       </header>
 
       {/* Main Content: Gently Sliding Hero + Pure Hover-Title Gallery + Personal Intro */}
-      <main id="top" className="flex-1">
+      <main id="top" className="relative z-10 flex-1">
         <CosmicHeroCanvas
           photos={photos}
           onSelectPhoto={handleSelectPhoto}
@@ -342,13 +327,8 @@ export default function App() {
         <PhotoStream photos={filteredPhotos} onSelectPhoto={handleSelectPhoto} />
       </main>
 
-      {/* Footer & Personal Introduction Section with the Same Interactive Realistic Starfield Background as Hero */}
-      <footer className="relative bg-[#060608] border-t border-white/[0.06]">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <CosmicStarfieldBackground starCount={2200} />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#060608] via-transparent to-[#060608]/50" />
-        </div>
-
+      {/* Footer & Personal Introduction Section with Interactive Gravitational Black Hole */}
+      <footer className="relative z-10 bg-transparent">
         <div className="relative z-10">
           <AboutSection headerLogoRef={headerLogoRef} />
         </div>
